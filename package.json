@@ -1,0 +1,15 @@
+{
+  "name": "poin_siswa_final",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Native PHP starter wired to Tailwind CSS",
+  "scripts": {
+    "dev": "npx @tailwindcss/cli -i ./resources/css/app.css -o ./assets/css/app.css --watch",
+    "build": "npx @tailwindcss/cli -i ./resources/css/app.css -o ./assets/css/app.css --minify",
+    "serve": "powershell -ExecutionPolicy Bypass -File ./scripts/serve.ps1"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.2.2",
+    "tailwindcss": "^4.2.2"
+  }
+}
