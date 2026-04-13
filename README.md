@@ -82,7 +82,6 @@ Lalu buka:
 Panduan penggunaan sistem per role tersedia di:
 
 - `docs/panduan_pengguna.md`
-
 ## Catatan implementasi
 
 - Semua query memakai PDO prepared statements
