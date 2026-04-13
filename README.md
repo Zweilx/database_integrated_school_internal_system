@@ -17,6 +17,7 @@ Web app administrasi sekolah berbasis native PHP 8+, PDO, dan MySQL/MariaDB. Imp
 - `auth/`: login dan logout
 - `config/`: bootstrap, koneksi DB
 - `database/`: dump SQL dan helper setup
+- `docs/`: panduan pengguna
 - `includes/`: helper, auth, permissions, csrf, logger
 - `layouts/`: layout guest dan app
 - `pages/`: dashboard, forbidden, not found, surat print
@@ -75,6 +76,12 @@ npm run serve
 Lalu buka:
 
 - `http://localhost:8000/` untuk built-in PHP server
+
+## Panduan pengguna
+
+Panduan penggunaan sistem per role tersedia di:
+
+- `docs/panduan_pengguna.md`
 
 ## Catatan implementasi
 

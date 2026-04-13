@@ -30,11 +30,17 @@ $flashMessages = consume_flashes();
             </div>
 
             <?php foreach (navigation_sections() as $sectionName => $items): ?>
+                <?php
+                $visibleItems = array_values(array_filter(
+                    $items,
+                    static fn (array $item): bool => in_array(current_role(), $item['roles'], true)
+                ));
+                ?>
+                <?php if ($visibleItems === []): continue; endif; ?>
                 <div class="nav-section">
                     <div class="nav-section-title"><?= e($sectionName) ?></div>
                     <nav class="nav-list">
-                        <?php foreach ($items as $item): ?>
-                            <?php if (!in_array(current_role(), $item['roles'], true)) { continue; } ?>
+                        <?php foreach ($visibleItems as $item): ?>
                             <?php $params = $item['params'] ?? []; ?>
                             <a class="nav-link <?= active_menu($item['page'], $activeMenu) ?>" href="<?= e(route_url($item['page'], $params)) ?>">
                                 <span><?= e($item['label']) ?></span>

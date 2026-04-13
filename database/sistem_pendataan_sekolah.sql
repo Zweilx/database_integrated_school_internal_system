@@ -494,7 +494,6 @@ CREATE TABLE `surat` (
 
 LOCK TABLES `surat` WRITE;
 /*!40000 ALTER TABLE `surat` DISABLE KEYS */;
-INSERT INTO `surat` VALUES (1,1,'panggilan_ortu','421.5/SMK-CN/IV/2026/001','2026-04-02',1,1,2,'final','2026-04-05 20:26:15','2026-04-05 20:26:15'),(2,1,'peringatan','421.5/SMK-CN/IV/2026/002','2026-04-03',1,1,2,'final','2026-04-05 20:26:15','2026-04-05 20:26:15'),(3,1,'pindah','421.5/SMK-CN/IV/2026/003','2026-04-04',1,1,1,'draft','2026-04-05 20:26:15','2026-04-05 20:26:15');
 /*!40000 ALTER TABLE `surat` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -531,7 +530,6 @@ CREATE TABLE `surat_panggilan_ortu` (
 
 LOCK TABLES `surat_panggilan_ortu` WRITE;
 /*!40000 ALTER TABLE `surat_panggilan_ortu` DISABLE KEYS */;
-INSERT INTO `surat_panggilan_ortu` VALUES (1,1,1,1,'2026-04-08','08:00:00','Ruang BK','Pemanggilan orang tua terkait pelanggaran kedisiplinan','Harap hadir tepat waktu.');
 /*!40000 ALTER TABLE `surat_panggilan_ortu` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -564,7 +562,6 @@ CREATE TABLE `surat_peringatan` (
 
 LOCK TABLES `surat_peringatan` WRITE;
 /*!40000 ALTER TABLE `surat_peringatan` DISABLE KEYS */;
-INSERT INTO `surat_peringatan` VALUES (1,2,1,'SP1',5,'Sekolah memberikan Surat Peringatan 1 kepada siswa.','Siswa wajib mengikuti pembinaan lanjutan.');
 /*!40000 ALTER TABLE `surat_peringatan` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -594,7 +591,6 @@ CREATE TABLE `surat_pindah` (
 
 LOCK TABLES `surat_pindah` WRITE;
 /*!40000 ALTER TABLE `surat_pindah` DISABLE KEYS */;
-INSERT INTO `surat_pindah` VALUES (1,3,'SMK Negeri 2 Jakarta','Mengikuti domisili orang tua',NULL,'Masih berupa draft pengajuan.');
 /*!40000 ALTER TABLE `surat_pindah` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -658,7 +654,6 @@ CREATE TABLE `tindak_lanjut` (
 
 LOCK TABLES `tindak_lanjut` WRITE;
 /*!40000 ALTER TABLE `tindak_lanjut` DISABLE KEYS */;
-INSERT INTO `tindak_lanjut` VALUES (1,1,3,'siswa','proses',NULL,'Siswa diberi pembinaan awal oleh guru piket','2026-04-01 08:00:00','2026-04-05 20:26:15','2026-04-05 20:26:15');
 /*!40000 ALTER TABLE `tindak_lanjut` ENABLE KEYS */;
 UNLOCK TABLES;
 

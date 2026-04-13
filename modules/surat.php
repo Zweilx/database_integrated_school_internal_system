@@ -34,6 +34,79 @@ if (!function_exists('fetch_surat_detail')) {
     }
 }
 
+if (!function_exists('surat_month_to_roman')) {
+    function surat_month_to_roman(int $month): string
+    {
+        $months = [
+            1 => 'I',
+            2 => 'II',
+            3 => 'III',
+            4 => 'IV',
+            5 => 'V',
+            6 => 'VI',
+            7 => 'VII',
+            8 => 'VIII',
+            9 => 'IX',
+            10 => 'X',
+            11 => 'XI',
+            12 => 'XII',
+        ];
+
+        return $months[$month] ?? 'I';
+    }
+}
+
+if (!function_exists('surat_school_code')) {
+    function surat_school_code(string $schoolName): string
+    {
+        $parts = preg_split('/[^A-Z0-9]+/', strtoupper(trim($schoolName)));
+        $parts = array_values(array_filter($parts, static fn ($part): bool => $part !== ''));
+
+        if ($parts === []) {
+            return 'SEKOLAH';
+        }
+
+        $firstPart = array_shift($parts);
+        $suffix = implode('', array_map(static fn ($part): string => substr($part, 0, 1), $parts));
+
+        return $suffix !== '' ? $firstPart . '-' . $suffix : $firstPart;
+    }
+}
+
+if (!function_exists('generate_surat_number')) {
+    function generate_surat_number(string $tanggalDibuat, int $profilSekolahId): string
+    {
+        $timestamp = strtotime($tanggalDibuat);
+
+        if ($timestamp === false) {
+            throw new RuntimeException('Tanggal dibuat tidak valid untuk membuat nomor surat.');
+        }
+
+        $profile = db_one('SELECT nama_sekolah FROM profil_sekolah WHERE id = ?', [$profilSekolahId]);
+
+        if ($profile === null) {
+            throw new RuntimeException('Profil sekolah tidak ditemukan.');
+        }
+
+        $year = (int) date('Y', $timestamp);
+        $month = (int) date('n', $timestamp);
+        $lastSequence = (int) db_value(
+            'SELECT COALESCE(MAX(CAST(SUBSTRING_INDEX(nomor_surat, "/", -1) AS UNSIGNED)), 0)
+             FROM surat
+             WHERE profil_sekolah_id = ? AND YEAR(tanggal_dibuat) = ? AND MONTH(tanggal_dibuat) = ?',
+            [$profilSekolahId, $year, $month]
+        );
+
+        return sprintf(
+            '421.5/%s/%s/%d/%03d',
+            surat_school_code((string) $profile['nama_sekolah']),
+            surat_month_to_roman($month),
+            $year,
+            $lastSequence + 1
+        );
+    }
+}
+
 $pageTitle = 'Surat';
 $activeMenu = 'surat';
 $action = request_string('action', 'list');
@@ -106,15 +179,14 @@ if (is_post()) {
 
     $siswaId = request_int('siswa_id');
     $jenisSurat = (string) request_string('jenis_surat', '');
-    $nomorSurat = (string) request_string('nomor_surat', '');
     $tanggalDibuat = (string) request_string('tanggal_dibuat', '');
     $tahunAjaranId = request_int('tahun_ajaran_id');
     $profilSekolahId = request_int('profil_sekolah_id', 1);
     $statusSurat = (string) request_string('status_surat', 'draft');
 
     $errors = validate_required(
-        ['siswa_id' => $siswaId, 'jenis_surat' => $jenisSurat, 'nomor_surat' => $nomorSurat, 'tanggal_dibuat' => $tanggalDibuat, 'tahun_ajaran_id' => $tahunAjaranId, 'profil_sekolah_id' => $profilSekolahId],
-        ['siswa_id' => 'Siswa', 'jenis_surat' => 'Jenis surat', 'nomor_surat' => 'Nomor surat', 'tanggal_dibuat' => 'Tanggal dibuat', 'tahun_ajaran_id' => 'Tahun ajaran', 'profil_sekolah_id' => 'Profil sekolah']
+        ['siswa_id' => $siswaId, 'jenis_surat' => $jenisSurat, 'tanggal_dibuat' => $tanggalDibuat, 'tahun_ajaran_id' => $tahunAjaranId, 'profil_sekolah_id' => $profilSekolahId],
+        ['siswa_id' => 'Siswa', 'jenis_surat' => 'Jenis surat', 'tanggal_dibuat' => 'Tanggal dibuat', 'tahun_ajaran_id' => 'Tahun ajaran', 'profil_sekolah_id' => 'Profil sekolah']
     );
 
     if (!in_array($jenisSurat, parse_db_enum('surat', 'jenis_surat'), true)) {
@@ -122,13 +194,6 @@ if (is_post()) {
     }
     if (!in_array($statusSurat, surat_status_options_for_current_user(), true)) {
         $errors['status_surat'] = 'Status surat tidak diizinkan.';
-    }
-
-    if ($action === 'create' && (int) db_value('SELECT COUNT(*) FROM surat WHERE nomor_surat = ?', [$nomorSurat]) > 0) {
-        $errors['nomor_surat'] = 'Nomor surat sudah digunakan.';
-    }
-    if ($action === 'edit' && $suratRecord !== null && (int) db_value('SELECT COUNT(*) FROM surat WHERE nomor_surat = ? AND id != ?', [$nomorSurat, $suratRecord['id']]) > 0) {
-        $errors['nomor_surat'] = 'Nomor surat sudah digunakan.';
     }
 
     $detailData = [];
@@ -162,7 +227,11 @@ if (is_post()) {
     }
 
     if ($errors === []) {
-        db_transaction(function () use ($action, $suratRecord, $siswaId, $jenisSurat, $nomorSurat, $tanggalDibuat, $tahunAjaranId, $profilSekolahId, $statusSurat, $detailData) {
+        db_transaction(function () use ($action, $suratRecord, $siswaId, $jenisSurat, $tanggalDibuat, $tahunAjaranId, $profilSekolahId, $statusSurat, $detailData) {
+            $nomorSurat = $action === 'create'
+                ? generate_surat_number($tanggalDibuat, $profilSekolahId)
+                : (string) ($suratRecord['nomor_surat'] ?? '');
+
             if ($action === 'create') {
                 db_execute(
                     'INSERT INTO surat (siswa_id, jenis_surat, nomor_surat, tanggal_dibuat, tahun_ajaran_id, profil_sekolah_id, dibuat_oleh_guru_id, status_surat) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
@@ -227,6 +296,7 @@ $tahunOptions = db_all('SELECT id, nama FROM tahun_ajaran ORDER BY tanggal_mulai
 $profilOptions = db_all('SELECT id, nama_sekolah AS label FROM profil_sekolah ORDER BY id');
 $pelanggaranOptions = db_all('SELECT pelanggaran.id, CONCAT(siswa.nama, " - ", aturan_pelanggaran.nama) AS label FROM pelanggaran JOIN siswa ON siswa.id = pelanggaran.siswa_id JOIN aturan_pelanggaran ON aturan_pelanggaran.id = pelanggaran.aturan_id ORDER BY pelanggaran.tanggal_kejadian DESC');
 $keputusanOptions = db_all('SELECT keputusan_siswa.id, CONCAT(siswa.nama, " - ", keputusan_siswa.jenis_keputusan, " - ", keputusan_siswa.status) AS label FROM keputusan_siswa JOIN siswa ON siswa.id = keputusan_siswa.siswa_id ORDER BY keputusan_siswa.tanggal_keputusan DESC');
+$nomorSuratDisplay = $suratRecord['nomor_surat'] ?? 'Otomatis saat surat disimpan';
 
 include BASE_PATH . '/layouts/app_top.php';
 ?>
@@ -240,7 +310,7 @@ include BASE_PATH . '/layouts/app_top.php';
             <?= csrf_field() ?>
             <div class="form-group"><label for="siswa_id">Siswa</label><select id="siswa_id" name="siswa_id"><option value="">Pilih siswa</option><?php foreach ($siswaOptions as $option): ?><option value="<?= e((string) $option['id']) ?>" <?= ((int) ($suratRecord['siswa_id'] ?? 0) === (int) $option['id']) ? 'selected' : '' ?>><?= e($option['label']) ?></option><?php endforeach; ?></select></div>
             <div class="form-group"><label for="jenis_surat">Jenis Surat</label><select id="jenis_surat" name="jenis_surat" data-surat-type><?php foreach (parse_db_enum('surat', 'jenis_surat') as $option): ?><option value="<?= e($option) ?>" <?= (($suratRecord['jenis_surat'] ?? 'panggilan_ortu') === $option) ? 'selected' : '' ?>><?= e($option) ?></option><?php endforeach; ?></select></div>
-            <div class="form-group"><label for="nomor_surat">Nomor Surat</label><input id="nomor_surat" name="nomor_surat" type="text" value="<?= e($suratRecord['nomor_surat'] ?? '') ?>"><?php if (isset($errors['nomor_surat'])): ?><small class="form-error"><?= e($errors['nomor_surat']) ?></small><?php endif; ?></div>
+            <div class="form-group"><label for="nomor_surat_display">Nomor Surat</label><input id="nomor_surat_display" type="text" value="<?= e($nomorSuratDisplay) ?>" readonly><small class="form-help">Nomor surat dibuat otomatis oleh sistem saat data disimpan.</small></div>
             <div class="form-group"><label for="tanggal_dibuat">Tanggal Dibuat</label><input id="tanggal_dibuat" name="tanggal_dibuat" type="date" value="<?= e($suratRecord['tanggal_dibuat'] ?? '') ?>"></div>
             <div class="form-group"><label for="tahun_ajaran_id">Tahun Ajaran</label><select id="tahun_ajaran_id" name="tahun_ajaran_id"><?php foreach ($tahunOptions as $option): ?><option value="<?= e((string) $option['id']) ?>" <?= ((int) ($suratRecord['tahun_ajaran_id'] ?? 0) === (int) $option['id']) ? 'selected' : '' ?>><?= e($option['nama']) ?></option><?php endforeach; ?></select></div>
             <div class="form-group"><label for="profil_sekolah_id">Profil Sekolah</label><select id="profil_sekolah_id" name="profil_sekolah_id"><?php foreach ($profilOptions as $option): ?><option value="<?= e((string) $option['id']) ?>" <?= ((int) ($suratRecord['profil_sekolah_id'] ?? 1) === (int) $option['id']) ? 'selected' : '' ?>><?= e($option['label']) ?></option><?php endforeach; ?></select></div>

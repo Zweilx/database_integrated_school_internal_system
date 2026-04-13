@@ -40,10 +40,17 @@ if (is_post()) {
     $data = [];
     foreach ($config['fields'] as $field) {
         $name = $field['name'];
-        if ($field['type'] === 'checkbox') {
+        $type = $field['type'] ?? 'text';
+
+        if ($type === 'hidden') {
+            continue;
+        }
+
+        if ($type === 'checkbox') {
             $data[$name] = request_bool($name) ? 1 : 0;
         } else {
-            $data[$name] = request_string($name, $field['default'] ?? null);
+            $default = array_key_exists('default', $field) ? (string) $field['default'] : null;
+            $data[$name] = request_string($name, $default);
         }
     }
 
