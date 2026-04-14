@@ -1,10 +1,13 @@
 <?php
 
+// Mengaktifkan mode pengetikan ketat untuk konfigurasi master data.
 declare(strict_types=1);
 
+// Mengembalikan konfigurasi seluruh entitas master yang dipakai modul administrasi akademik.
 function master_entity_configs(): array
 {
     return [
+        // Konfigurasi master tingkat kelas.
         'tingkat' => [
             'label' => 'Tingkat',
             'table' => 'tingkat',
@@ -15,6 +18,7 @@ function master_entity_configs(): array
             'list_columns' => ['nama' => 'Nama'],
             'order_by' => 'nama ASC',
         ],
+        // Konfigurasi master program keahlian.
         'program_keahlian' => [
             'label' => 'Program Keahlian',
             'table' => 'program_keahlian',
@@ -26,6 +30,7 @@ function master_entity_configs(): array
             'list_columns' => ['kode' => 'Kode', 'nama' => 'Nama'],
             'order_by' => 'nama ASC',
         ],
+        // Konfigurasi master tahun ajaran.
         'tahun_ajaran' => [
             'label' => 'Tahun Ajaran',
             'table' => 'tahun_ajaran',
@@ -39,6 +44,7 @@ function master_entity_configs(): array
             'list_columns' => ['nama' => 'Nama', 'tanggal_mulai' => 'Mulai', 'tanggal_selesai' => 'Selesai', 'is_active' => 'Aktif'],
             'order_by' => 'tanggal_mulai DESC, nama DESC',
         ],
+        // Konfigurasi master angkatan siswa.
         'angkatan' => [
             'label' => 'Angkatan',
             'table' => 'angkatan',
@@ -52,6 +58,7 @@ function master_entity_configs(): array
             'list_columns' => ['nama' => 'Nama', 'tahun_masuk' => 'Masuk', 'tahun_lulus_perkiraan' => 'Perkiraan Lulus', 'is_active' => 'Aktif'],
             'order_by' => 'tahun_masuk DESC, nama DESC',
         ],
+        // Konfigurasi master kelas lengkap dengan relasi tingkat, program, wali, dan tahun ajaran.
         'kelas' => [
             'label' => 'Kelas',
             'table' => 'kelas',
@@ -73,6 +80,7 @@ function master_entity_configs(): array
             'list_columns' => ['nama_kelas' => 'Kelas', 'tingkat_nama' => 'Tingkat', 'program_nama' => 'Program', 'rombel' => 'Rombel', 'wali_nama' => 'Wali', 'tahun_ajaran_nama' => 'Tahun Ajaran'],
             'order_by' => 'kelas.nama_kelas ASC',
         ],
+        // Konfigurasi master kategori pelanggaran.
         'kategori_pelanggaran' => [
             'label' => 'Kategori Pelanggaran',
             'table' => 'kategori_pelanggaran',
@@ -85,6 +93,7 @@ function master_entity_configs(): array
             'list_columns' => ['nama' => 'Nama', 'deskripsi' => 'Deskripsi', 'is_active' => 'Aktif'],
             'order_by' => 'nama ASC',
         ],
+        // Konfigurasi master aturan pelanggaran yang menyimpan kode dan poin.
         'aturan_pelanggaran' => [
             'label' => 'Aturan Pelanggaran',
             'table' => 'aturan_pelanggaran',
@@ -102,6 +111,7 @@ function master_entity_configs(): array
             'list_columns' => ['kode' => 'Kode', 'nama' => 'Nama', 'kategori_nama' => 'Kategori', 'poin' => 'Poin', 'is_active' => 'Aktif'],
             'order_by' => 'aturan_pelanggaran.kode ASC',
         ],
+        // Konfigurasi master profil sekolah yang diperlakukan sebagai single record.
         'profil_sekolah' => [
             'label' => 'Profil Sekolah',
             'table' => 'profil_sekolah',
@@ -122,16 +132,25 @@ function master_entity_configs(): array
     ];
 }
 
+// Mengembalikan label tab navigasi untuk setiap entitas master yang tersedia.
 function master_entity_tabs(): array
 {
     return [
+        // Tab untuk master tingkat.
         'tingkat' => 'Tingkat',
+        // Tab untuk master program keahlian.
         'program_keahlian' => 'Program Keahlian',
+        // Tab untuk master tahun ajaran.
         'tahun_ajaran' => 'Tahun Ajaran',
+        // Tab untuk master angkatan.
         'angkatan' => 'Angkatan',
+        // Tab untuk master kelas.
         'kelas' => 'Kelas',
+        // Tab untuk master kategori pelanggaran.
         'kategori_pelanggaran' => 'Kategori',
+        // Tab untuk master aturan pelanggaran.
         'aturan_pelanggaran' => 'Aturan',
+        // Tab untuk master profil sekolah.
         'profil_sekolah' => 'Profil Sekolah',
     ];
 }
