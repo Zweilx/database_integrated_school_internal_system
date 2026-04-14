@@ -38,12 +38,15 @@ Jika password akun demo belum diketahui, reset terlebih dahulu:
 & "C:\xxampp\php\php.exe" .\database\reset_demo_passwords.php
 ```
 
-Lalu gunakan akun berikut:
+Setelah reset, gunakan akun berikut:
 
 - Kepala Sekolah: `kepsek` / `Sekolah123!`
 - Manajemen: `manajemen` / `Sekolah123!`
 - Guru: `guru1` / `Sekolah123!`
+- Guru BK: `guru2` / `Sekolah123!`
 - Siswa: `24001` / `Sekolah123!`
+- Siswa: `24002` / `Sekolah123!`
+- Siswa: `24003` / `Sekolah123!`
 
 ### C. Cara login
 

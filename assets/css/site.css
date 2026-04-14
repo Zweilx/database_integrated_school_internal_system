@@ -46,7 +46,7 @@ code { background: #eef2ff; padding: 0.15rem 0.35rem; border-radius: 8px; font-s
 /* Judul brand utama aplikasi. */
 .brand-title { font-size: 1.1rem; font-weight: 700; }
 /* Warna teks sekunder yang dipakai berulang di berbagai komponen. */
-.brand-subtitle, .muted, .page-subtitle, .empty-copy, .demo-note, .form-help { color: var(--muted); }
+.brand-subtitle, .muted, .page-subtitle, .empty-copy, .form-help { color: var(--muted); }
 /* Pembungkus tiap seksi menu navigasi. */
 .nav-section { margin-top: 20px; }
 /* Judul kecil untuk setiap kelompok menu pada sidebar. */
@@ -198,9 +198,6 @@ code { background: #eef2ff; padding: 0.15rem 0.35rem; border-radius: 8px; font-s
 .login-card { padding: 28px; display: grid; gap: 20px; }
 /* Header login yang berisi brand dan judul. */
 .login-header { display: flex; gap: 16px; align-items: center; }
-/* Catatan demo pada halaman login. */
-.demo-note { padding: 14px; border-radius: 14px; background: var(--surface-muted); }
-
 /* Deretan tab untuk berpindah antar master data. */
 .tab-links { display: flex; flex-wrap: wrap; gap: 10px; }
 /* Tab individual. */

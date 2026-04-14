@@ -85,11 +85,6 @@ include BASE_PATH . '/layouts/guest_top.php';
         <button class="button button-primary" type="submit">Login</button>
     </form>
 
-    <!-- Menampilkan catatan penggunaan akun demo untuk kebutuhan pengujian lokal. -->
-    <div class="demo-note">
-        <strong>Catatan demo:</strong>
-        Gunakan akun seed dari database. Jika password demo belum diketahui, jalankan script reset di folder <code>database</code>.
-    </div>
 </section>
 <?php // Menutup layout tamu setelah seluruh isi halaman login selesai dirender. ?>
 <?php include BASE_PATH . '/layouts/guest_bottom.php'; ?>

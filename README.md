@@ -60,12 +60,15 @@ Jika password seed belum diketahui, reset semuanya ke password yang sama:
 & "C:\xxampp\php\php.exe" .\database\reset_demo_passwords.php
 ```
 
-Setelah itu gunakan:
+Setelah reset, gunakan:
 
 - `kepsek` / `Sekolah123!`
 - `manajemen` / `Sekolah123!`
 - `guru1` / `Sekolah123!`
+- `guru2` / `Sekolah123!`
 - `24001` / `Sekolah123!`
+- `24002` / `Sekolah123!`
+- `24003` / `Sekolah123!`
 
 ## Menjalankan aplikasi
 

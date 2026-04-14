@@ -24,13 +24,13 @@ $pdo = new PDO(
 $password = 'Sekolah123!';
 // Mengubah password plaintext menjadi hash aman.
 $hash = password_hash($password, PASSWORD_DEFAULT);
-// Menentukan daftar username demo yang akan direset.
-$usernames = ['kepsek', 'manajemen', 'guru1', '24001'];
+// Mengambil seluruh username agar semua akun aktif di database ikut diperbarui.
+$usernames = $pdo->query('SELECT username FROM users ORDER BY id ASC')->fetchAll(PDO::FETCH_COLUMN);
 
 // Menyiapkan statement update yang akan dipakai berulang.
 $statement = $pdo->prepare('UPDATE users SET password_hash = ? WHERE username = ?');
 
-// Mereset password untuk setiap username target.
+// Mereset password untuk setiap username yang ditemukan.
 foreach ($usernames as $username) {
     $statement->execute([$hash, $username]);
     // Tampilkan hasil reset per akun ke terminal.
@@ -38,4 +38,4 @@ foreach ($usernames as $username) {
 }
 
 // Tampilkan ringkasan akhir setelah semua akun selesai diproses.
-echo PHP_EOL . "Semua akun demo sekarang memakai password: {$password}" . PHP_EOL;
+echo PHP_EOL . 'Semua akun sekarang memakai password: ' . $password . PHP_EOL;
